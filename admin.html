@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Espace staff | The Law, empire Minecraft</title>
+<meta name="description" content="The Law est un empire Minecraft dont la capitale est Capital City. Découvre son histoire, ses lois, et rejoins-le.">
+<link rel="icon" href="img/sceau-rouge.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600&family=Playfair+Display:ital,wght@0,500;0,700;1,600&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head><body>
+<header class="nav"><div class="wrap"><a class="marque" href="index.html"><img src="img/sceau.svg" alt=""><b>The Law</b></a><a class="lien" href="histoire.html">Histoire</a><a class="lien" href="gouvernement.html">Gouvernement</a><a class="lien" href="lois.html">Lois</a><a class="lien" href="capital-city.html">Capital City</a><a class="lien" href="fort.html">Le fort</a><a class="lien cta" href="recrutement.html">Recrutement</a><a class="lien" href="espace.html">Mon espace</a></div></header>
+<main><div class="banniere" style="--img:url(img/capitale/chateau-nuit.jpg)"><div class="wrap"><h1>Espace staff</h1><p>Candidatures et comptes de l’empire.</p></div></div><section class="clair"><div class="wrap grand">
+<div id="etat" class="etat" role="status" aria-live="polite" hidden></div>
+<div id="gate"><div id="refus" class="etat erreur" hidden>Cet espace est réservé au staff de l’empire.</div>
+<div id="admin" hidden><p>Connecté comme <b id="moi"></b>.</p>
+<div class="onglets" role="tablist"><button type="button" role="tab" id="t-cand" aria-selected="true">Candidatures</button><button type="button" role="tab" id="t-comptes" aria-selected="false">Comptes</button></div>
+<div id="p-cand" role="tabpanel"><div class="filtres"><div class="champ"><label for="f-statut">Statut</label><select id="f-statut"><option value="">Tous</option><option value="nouveau">En attente</option><option value="entretien">Entretien prévu</option><option value="accepte">Accepté</option><option value="refuse">Refusé</option></select></div><div class="champ"><label for="f-poste">Poste</label><select id="f-poste"><option value="">Tous</option></select></div><p id="nb" class="doux"></p></div>
+<div class="defile"><table class="tableau"><thead><tr><th scope="col">Date</th><th scope="col">Pseudo</th><th scope="col">Poste</th><th scope="col">Statut</th><th scope="col"></th></tr></thead><tbody id="corps-cand"></tbody></table></div><div id="detail" hidden></div></div>
+<div id="p-comptes" role="tabpanel" hidden><p id="nb-c" class="doux"></p><div class="defile"><table class="tableau"><thead><tr><th scope="col">Minecraft</th><th scope="col">Discord</th><th scope="col">Email</th><th scope="col">Rôle</th><th scope="col">État</th><th scope="col">Actions</th></tr></thead><tbody id="corps-comptes"></tbody></table></div></div>
+</div></div></div></section></main>
+<footer><div class="wrap"><div class="pied"><div><img src="img/sceau.svg" alt=""><b class="t">The Law</b><p>Empire Minecraft dirigé depuis sa capitale, Capital City.</p></div>
+<div><h4>L’empire</h4><ul><li><a href="histoire.html">Histoire</a></li><li><a href="gouvernement.html">Gouvernement</a></li><li><a href="lois.html">Lois</a></li><li><a href="capital-city.html">Capital City</a></li><li><a href="fort.html">Le fort</a></li></ul></div>
+<div><h4>Informations</h4><ul><li><a href="confidentialite.html">Confidentialité</a></li><li><a data-discord href="#" rel="noopener">Discord</a></li><li><a data-capital href="#">Site de Capital City</a></li></ul></div></div>
+<p class="bas">Site non officiel, sans lien avec Mojang ou Microsoft.</p></div></footer>
+<script src="site.js"></script><script type="module" src="admin.js"></script></body></html>

@@ -1,0 +1,26 @@
+/* Couche Firebase partagée (comptes + base de données). Réglages : THELAW.firebase dans site.js.
+   Le SDK n'est chargé que si Firebase est configuré. */
+const cfg=window.THELAW.firebase;
+export const configured=Boolean(cfg.apiKey&&cfg.projectId&&cfg.appId);
+const V="https://www.gstatic.com/firebasejs/10.14.1/";
+const [M,Au,Fs]=configured?await Promise.all([import(V+"firebase-app.js"),import(V+"firebase-auth.js"),import(V+"firebase-firestore.js")]):[{},{},{}];
+const app=configured?M.initializeApp(cfg):null;
+export const auth=app?Au.getAuth(app):null, db=app?Fs.getFirestore(app):null;
+export const {onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,GoogleAuthProvider,signInWithPopup,signOut,sendPasswordResetEmail}=Au;
+export const {doc,getDoc,setDoc,updateDoc,deleteDoc,collection,query,where,orderBy,getDocs,serverTimestamp}=Fs;
+export const STATUTS={nouveau:"En attente",entretien:"Entretien prévu",accepte:"Accepté",refuse:"Refusé"};
+export const ROLES={empereur:"Empereur",general:"Grand général"};
+/* Crée un élément DOM : le texte est toujours inséré en texte brut (pas de HTML venant des utilisateurs) */
+export function h(tag,attrs={},...kids){const e=document.createElement(tag);
+  for(const[k,v]of Object.entries(attrs)){if(k==="class")e.className=v;else if(k.startsWith("on"))e.addEventListener(k.slice(2),v);else if(v!==false&&v!=null)e.setAttribute(k,v===true?"":v)}
+  kids.flat().forEach(c=>e.append(c instanceof Node?c:String(c??"")));return e}
+export function erreur(e){const c=(e&&e.code)||"";
+  const m={"auth/invalid-credential":"Email ou mot de passe incorrect.","auth/wrong-password":"Email ou mot de passe incorrect.","auth/user-not-found":"Email ou mot de passe incorrect.",
+   "auth/email-already-in-use":"Un compte existe déjà avec cet email.","auth/weak-password":"Mot de passe trop faible (8 caractères minimum).","auth/invalid-email":"Adresse email invalide.",
+   "auth/popup-closed-by-user":"Connexion Google annulée.","auth/too-many-requests":"Trop d’essais. Réessaie dans quelques minutes.","auth/network-request-failed":"Problème de connexion internet.",
+   "auth/unauthorized-domain":"Ce site n’est pas dans les domaines autorisés de Firebase.","permission-denied":"Action refusée par les règles de sécurité."};
+  return m[c]||"Une erreur est survenue ("+(c||"inconnue")+").";}
+export function attendreUtilisateur(){return new Promise(res=>{const off=onAuthStateChanged(auth,u=>{off();res(u)})})}
+export async function lireDoc(col,id){const s=await getDoc(doc(db,col,id));return s.exists()?{id:s.id,...s.data()}:null}
+export async function roleStaff(uid){const s=await lireDoc("staff",uid);return s?s.role:null}
+export function dateFr(ts){try{return ts.toDate().toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})}catch(e){return ""}}
