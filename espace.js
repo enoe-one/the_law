@@ -1,4 +1,4 @@
-import {configured,auth,db,attendreUtilisateur,lireDoc,roleStaff,signOut,doc,setDoc,updateDoc,collection,query,where,getDocs,serverTimestamp,STATUTS,ROLES,h,erreur,dateFr} from "./fb.js";
+import {configured,auth,db,attendreUtilisateur,lireDoc,roleStaff,signOut,sendEmailVerification,deleteUser,doc,setDoc,updateDoc,deleteDoc,collection,query,where,getDocs,serverTimestamp,STATUTS,ROLES,h,erreur,dateFr} from "./fb.js";
 const $=s=>document.querySelector(s);
 function msg(t,err){const e=$("#etat");e.hidden=false;e.className="etat"+(err?" erreur":"");e.textContent=t}
 async function main(){
@@ -6,6 +6,9 @@ async function main(){
   const u=await attendreUtilisateur();
   if(!u){location.replace("connexion.html?retour=espace.html");return}
   $("#contenu").hidden=false;$("#email").textContent=u.email||"";
+  if(!u.emailVerified){$("#verif").hidden=false;
+    $("#renvoyer").onclick=async()=>{try{await sendEmailVerification(u);msg("Email de vérification envoyé. Pense à regarder tes spams.")}catch(x){msg(erreur(x),true)}};
+    $("#verifie").onclick=async()=>{try{await u.reload();await u.getIdToken(true);location.reload()}catch(x){msg(erreur(x),true)}}}
   const role=await roleStaff(u.uid);
   if(role){$("#staff").hidden=false;$("#role").textContent=ROLES[role]||role}
   let profil=await lireDoc("users",u.uid);
@@ -17,11 +20,27 @@ async function main(){
       profil={...(profil||{}),...d};msg("Profil enregistré.")}catch(x){msg(erreur(x),true)}});
   $("#deco").addEventListener("click",async()=>{await signOut(auth);location.href="index.html"});
   const liste=$("#candidatures");
-  try{
-    const s=await getDocs(query(collection(db,"candidatures"),where("uid","==",u.uid)));
-    const c=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.creeLe?.toMillis?.()||0)-(a.creeLe?.toMillis?.()||0));
-    liste.replaceChildren(...(c.length?c.map(x=>h("li",{class:"cand"},h("div",{},h("b",{},x.posteNom||x.poste),h("br"),h("small",{},"Envoyée le "+dateFr(x.creeLe))),
-      h("span",{class:"badge s-"+x.statut},STATUTS[x.statut]||x.statut))):[h("li",{class:"doux"},"Aucune candidature pour l’instant.")]));
-  }catch(x){liste.replaceChildren(h("li",{},erreur(x)))}
+  async function charger(){
+    try{
+      const s=await getDocs(query(collection(db,"candidatures"),where("uid","==",u.uid)));
+      const c=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.creeLe?.toMillis?.()||0)-(a.creeLe?.toMillis?.()||0));
+      liste.replaceChildren(...(c.length?c.map(x=>h("li",{class:"cand"},h("div",{},h("b",{},x.posteNom||x.poste),h("br"),h("small",{},"Envoyée le "+dateFr(x.creeLe))),
+        h("div",{},h("span",{class:"badge s-"+x.statut},STATUTS[x.statut]||x.statut),
+          x.statut==="nouveau"?h("button",{class:"mini",type:"button",onclick:async()=>{if(!confirm("Retirer cette candidature ?"))return;
+            try{await deleteDoc(doc(db,"candidatures",x.id));try{await deleteDoc(doc(db,"notesStaff",x.id))}catch(e){}msg("Candidature retirée.");charger()}catch(e){msg(erreur(e),true)}}},"Retirer"):""))):[h("li",{class:"doux"},"Aucune candidature pour l’instant.")]));
+    }catch(x){liste.replaceChildren(h("li",{},erreur(x)))}
+  }
+  await charger();
+  /* suppression du compte et des données */
+  $("#supprimer").addEventListener("click",async()=>{
+    if(role){msg("Tu fais partie du staff : demande à un empereur de te retirer du staff avant de supprimer ton compte.",true);return}
+    if(prompt("Cette action est définitive : ton compte, ton profil et tes candidatures seront effacés.\nTape SUPPRIMER pour confirmer.")!=="SUPPRIMER")return;
+    try{
+      const s=await getDocs(query(collection(db,"candidatures"),where("uid","==",u.uid)));
+      for(const d of s.docs){try{await deleteDoc(doc(db,"notesStaff",d.id))}catch(e){}await deleteDoc(doc(db,"candidatures",d.id))}
+      await deleteDoc(doc(db,"users",u.uid));
+      await deleteUser(u);location.href="index.html";
+    }catch(x){msg(x&&x.code==="auth/requires-recent-login"?"Pour des raisons de sécurité, déconnecte-toi, reconnecte-toi, puis recommence.":erreur(x),true)}
+  });
 }
 main();

@@ -6,8 +6,8 @@ const V="https://www.gstatic.com/firebasejs/10.14.1/";
 const [M,Au,Fs]=configured?await Promise.all([import(V+"firebase-app.js"),import(V+"firebase-auth.js"),import(V+"firebase-firestore.js")]):[{},{},{}];
 const app=configured?M.initializeApp(cfg):null;
 export const auth=app?Au.getAuth(app):null, db=app?Fs.getFirestore(app):null;
-export const {onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,GoogleAuthProvider,signInWithPopup,signOut,sendPasswordResetEmail}=Au;
-export const {doc,getDoc,setDoc,updateDoc,deleteDoc,collection,query,where,orderBy,getDocs,serverTimestamp}=Fs;
+export const {onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,GoogleAuthProvider,signInWithPopup,signOut,sendPasswordResetEmail,sendEmailVerification,deleteUser}=Au;
+export const {doc,getDoc,setDoc,updateDoc,deleteDoc,collection,query,where,orderBy,getDocs,addDoc,serverTimestamp}=Fs;
 export const STATUTS={nouveau:"En attente",entretien:"Entretien prévu",accepte:"Accepté",refuse:"Refusé"};
 export const ROLES={empereur:"Empereur",general:"Grand général"};
 /* Crée un élément DOM : le texte est toujours inséré en texte brut (pas de HTML venant des utilisateurs) */
@@ -24,3 +24,11 @@ export function attendreUtilisateur(){return new Promise(res=>{const off=onAuthS
 export async function lireDoc(col,id){const s=await getDoc(doc(db,col,id));return s.exists()?{id:s.id,...s.data()}:null}
 export async function roleStaff(uid){const s=await lireDoc("staff",uid);return s?s.role:null}
 export function dateFr(ts){try{return ts.toDate().toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})}catch(e){return ""}}
+
+export const POSTES_NOMS={builder:"Builder",farmer:"Farmer",soldat:"Soldat",garde:"Garde",commercant:"Commerçant",mineur:"Mineur",redstoneur:"Redstoneur",explorateur:"Explorateur",diplomate:"Diplomate",gestionnaire:"Gestionnaire des ressources"};
+/* Journal d'activité du staff (lecture réservée au staff, écriture seule : on ne peut ni modifier ni effacer une ligne) */
+export async function journaliser(action,detail){
+  try{const u=auth.currentUser;const p=await lireDoc("users",u.uid);
+    await addDoc(collection(db,"journal"),{action,detail:String(detail||"").slice(0,300),par:(p&&p.pseudoMC)||u.email||u.uid,creeLe:serverTimestamp()})}catch(e){}
+}
+export const REGLAGES_DEFAUT={recrutementOuvert:true,postesFermes:[],banniere:"",banniereActive:false};

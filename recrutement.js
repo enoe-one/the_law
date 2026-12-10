@@ -1,4 +1,4 @@
-import {configured,db,attendreUtilisateur,lireDoc,doc,getDoc,setDoc,serverTimestamp} from "./fb.js";
+import {configured,db,attendreUtilisateur,lireDoc,sendEmailVerification,doc,getDoc,setDoc,serverTimestamp} from "./fb.js";
 /* Questionnaire de recrutement : questions communes + questions propres à chaque poste */
 const T="text",A="area",S="select";
 const COMMUNES=[
@@ -66,13 +66,22 @@ function champ(q,pre){
 }
 const form=$("#candidature"), etat=$("#etat");
 function message(txt,erreur){etat.hidden=false;etat.className="etat"+(erreur?" erreur":"");etat.innerHTML=txt}
-let user=null, profil=null;
+let user=null, profil=null, regl=null;
 if(configured){
+  regl=await (window.reglagesPromise||Promise.resolve(null));
   user=await attendreUtilisateur();
-  if(!user){form.hidden=true;message('Connecte-toi pour postuler : tu pourras suivre ta candidature dans ton espace.<br><br><a class="bouton" href="connexion.html?retour=recrutement.html">Se connecter ou créer un compte</a>')}
-  else profil=await lireDoc("users",user.uid);
+  if(regl&&regl.recrutementOuvert===false){
+    form.hidden=true;message('Le recrutement est <b>fermé pour le moment</b>. Reviens bientôt, ou passe sur le <a data-discord href="'+THELAW.discord+'" rel="noopener">Discord</a> pour être prévenu de la réouverture.');
+  }else if(!user){
+    form.hidden=true;message('Connecte-toi pour postuler : tu pourras suivre ta candidature dans ton espace.<br><br><a class="bouton" href="connexion.html?retour=recrutement.html">Se connecter ou créer un compte</a>');
+  }else if(!user.emailVerified){
+    form.hidden=true;message('Vérifie ton adresse email pour pouvoir postuler : clique sur le lien reçu par email (regarde aussi les spams).<br><br><button class="bouton" id="renvoi" type="button">Renvoyer l’email</button> <button class="bouton second" id="verifie" type="button">J’ai vérifié mon email</button>');
+    $("#renvoi").onclick=async()=>{try{await sendEmailVerification(user);message("Email envoyé. Clique sur le lien, puis sur « J’ai vérifié mon email ».")}catch(e){message("Impossible d’envoyer l’email pour le moment. Réessaie dans quelques minutes.",true)}};
+    $("#verifie").onclick=async()=>{try{await user.reload();await user.getIdToken(true);location.reload()}catch(e){message("Vérification impossible pour le moment.",true)}};
+  }else profil=await lireDoc("users",user.uid);
 }
-$("#postes").innerHTML=Object.entries(POSTES).map(([k,p])=>`<div class="poste"><input type="radio" name="poste" id="p-${k}" value="${k}" required><label for="p-${k}"><b>${esc(p.nom)}</b><small>${esc(p.desc)}</small></label></div>`).join("");
+const fermes=(regl&&regl.postesFermes)||[];
+$("#postes").innerHTML=Object.entries(POSTES).map(([k,p])=>`<div class="poste"><input type="radio" name="poste" id="p-${k}" value="${k}" required${fermes.includes(k)?" disabled":""}><label for="p-${k}"><b>${esc(p.nom)}</b><small>${fermes.includes(k)?"Poste fermé pour le moment.":esc(p.desc)}</small></label></div>`).join("");
 $("#communes").innerHTML=COMMUNES.map(q=>champ(q,"c_")).join("");
 $("#entretien").innerHTML=ENTRETIEN.map(q=>champ(q,"e_")).join("")+`<div class="champ cases"><span class="lib">Créneaux possibles pour l’entretien *</span>${CRENEAUX.map(c=>`<label><input type="checkbox" name="creneau" value="${esc(c)}"> ${esc(c)}</label>`).join("")}</div>`;
 if(profil){$("#c_pseudo").value=profil.pseudoMC||"";$("#c_discord").value=profil.discord||""}
