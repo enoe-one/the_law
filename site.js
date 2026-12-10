@@ -2,7 +2,7 @@
 const THELAW={
   ip:"survie-des-gens-chill.serv-mc.fr", version:"Java 26.2", discord:"https://discord.gg/kkYPnM22hJ",
   capitalUrl:"" /* adresse du site Capital City quand il sera en ligne */,
-  firebase:{apiKey:"", authDomain:"", projectId:"", appId:""} /* à copier depuis la console Firebase, voir README */
+  firebase:{apiKey:"AIzaSyCcb6lQfVfvSUxM6Yp3HrW5xkZRD6Zmfo4", authDomain:"site-the-laww.firebaseapp.com", projectId:"site-the-laww", appId:"1:103711577952:web:bc0f58b4f1e8d659907005"} 
 };
 window.THELAW=THELAW;
 document.querySelectorAll("[data-ip]").forEach(e=>e.textContent=THELAW.ip);
