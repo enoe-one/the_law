@@ -1,7 +1,7 @@
 /* RÉGLAGES : modifie seulement ce bloc */
 const THELAW={
   ip:"survie-des-gens-chill.serv-mc.fr", version:"Java 26.2", discord:"https://discord.gg/kkYPnM22hJ",
-  capitalUrl:"" /* adresse du site Capital City quand il sera en ligne */,
+  capitalUrl:"https://enoe-one.github.io/the_law/" /* adresse du site Capital City quand il sera en ligne */,
   firebase:{apiKey:"AIzaSyCcb6lQfVfvSUxM6Yp3HrW5xkZRD6Zmfo4", authDomain:"site-the-laww.firebaseapp.com", projectId:"site-the-laww", appId:"1:103711577952:web:bc0f58b4f1e8d659907005"} 
 };
 window.THELAW=THELAW;
