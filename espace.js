@@ -18,7 +18,7 @@ async function main(){
     const d={pseudoMC:$("#pseudo").value.trim(),discord:$("#discord").value.trim()};
     try{if(profil)await updateDoc(doc(db,"users",u.uid),d);else await setDoc(doc(db,"users",u.uid),{...d,email:u.email||"",creeLe:serverTimestamp()});
       profil={...(profil||{}),...d};msg("Profil enregistré.")}catch(x){msg(erreur(x),true)}});
-  $("#deco").addEventListener("click",async()=>{await signOut(auth);location.href="index.html"});
+  $("#deco").addEventListener("click",async()=>{await signOut(auth);try{localStorage.removeItem("tl_connecte")}catch(x){}location.href="index.html"});
   const liste=$("#candidatures");
   async function charger(){
     try{
@@ -39,7 +39,7 @@ async function main(){
       const s=await getDocs(query(collection(db,"candidatures"),where("uid","==",u.uid)));
       for(const d of s.docs){try{await deleteDoc(doc(db,"notesStaff",d.id))}catch(e){}await deleteDoc(doc(db,"candidatures",d.id))}
       await deleteDoc(doc(db,"users",u.uid));
-      await deleteUser(u);location.href="index.html";
+      await deleteUser(u);try{localStorage.removeItem("tl_connecte")}catch(x){}location.href="index.html";
     }catch(x){msg(x&&x.code==="auth/requires-recent-login"?"Pour des raisons de sécurité, déconnecte-toi, reconnecte-toi, puis recommence.":erreur(x),true)}
   });
 }

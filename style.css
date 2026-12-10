@@ -108,3 +108,7 @@ section{padding-block:80px}
 @media(max-width:860px){.stats{grid-template-columns:repeat(2,1fr)}}
 .sec:not(.clair):not(.bloc-rouge) .bouton.second{color:var(--texte);border-color:var(--texte)}.sec:not(.clair):not(.bloc-rouge) .bouton.second:hover{background:var(--texte);color:var(--fond)}
 #actus[hidden],.vide[hidden]{display:none}
+/* bouton de compte, services */
+.lien.compte{border:1px solid var(--argent);color:var(--texte);padding:7px 15px}.lien.compte:hover,.lien.compte[aria-current=page]{background:var(--texte);color:var(--fond);border-color:var(--texte)}
+.rang.sans-img{grid-template-columns:72px 1fr auto}.rang.externe .lire{white-space:nowrap}
+@media(max-width:860px){.rang.sans-img{grid-template-columns:48px 1fr}.rang.sans-img .lire{grid-column:2}}

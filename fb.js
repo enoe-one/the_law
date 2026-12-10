@@ -20,7 +20,7 @@ export function erreur(e){const c=(e&&e.code)||"";
    "auth/popup-closed-by-user":"Connexion Google annulée.","auth/too-many-requests":"Trop d’essais. Réessaie dans quelques minutes.","auth/network-request-failed":"Problème de connexion internet.",
    "auth/unauthorized-domain":"Ce site n’est pas dans les domaines autorisés de Firebase.","permission-denied":"Action refusée par les règles de sécurité."};
   return m[c]||"Une erreur est survenue ("+(c||"inconnue")+").";}
-export function attendreUtilisateur(){return new Promise(res=>{const off=onAuthStateChanged(auth,u=>{off();res(u)})})}
+export function attendreUtilisateur(){return new Promise(res=>{const off=onAuthStateChanged(auth,u=>{off();try{u?localStorage.setItem("tl_connecte","1"):localStorage.removeItem("tl_connecte")}catch(e){}res(u)})})}
 export async function lireDoc(col,id){const s=await getDoc(doc(db,col,id));return s.exists()?{id:s.id,...s.data()}:null}
 export async function roleStaff(uid){const s=await lireDoc("staff",uid);return s?s.role:null}
 export function dateFr(ts){try{return ts.toDate().toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})}catch(e){return ""}}
