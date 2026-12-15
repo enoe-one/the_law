@@ -113,5 +113,19 @@ section{padding-block:80px}
 .rang.sans-img{grid-template-columns:72px 1fr auto}.rang.externe .lire{white-space:nowrap}
 @media(max-width:860px){.rang.sans-img{grid-template-columns:48px 1fr}.rang.sans-img .lire{grid-column:2}}
 
-.skip{position:absolute;left:-999px;top:8px;background:var(--marbre);color:var(--encre);padding:10px 16px;z-index:100;font:600 .9rem var(--fu)}.skip:focus{left:8px}
+
 .fait h2{font-size:1.5rem;margin-bottom:8px}.rang h2{font-size:1.5rem;margin-bottom:6px}.danger-zone h2{color:#8a2a18;font-size:1.3rem}.sr{position:absolute;left:-9999px}
+
+/* espace membres */
+.messagerie{display:grid;grid-template-columns:260px 1fr;gap:24px}
+.liste-canaux{display:flex;flex-direction:column;gap:8px}
+.canal{text-align:left;font:inherit;background:#fff;border:2px solid var(--filet);padding:10px 14px;cursor:pointer;color:var(--encre)}.canal b{display:block;font:700 1rem var(--fu)}.canal small{display:block;color:var(--encre2);font-size:.82rem;line-height:1.35}
+.canal[aria-current=true]{border-color:var(--rouge);background:#fbe9ec}
+.messages{height:420px;overflow-y:auto;background:#fff;border:1px solid var(--filet);padding:14px;margin-bottom:12px}
+.msg{padding:8px 0;border-bottom:1px solid var(--marbre2)}.msg p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}.entete-msg{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-family:var(--fu);font-size:.9rem}.entete-msg small{color:var(--encre2)}.entete-msg .mini{margin-left:auto}
+#f-msg{display:flex;gap:10px;align-items:stretch}#f-msg textarea{flex:1;min-height:64px;padding:10px 12px;border:1px solid #a89d88;background:#fff;color:var(--encre);font:1rem var(--fu);resize:vertical}
+.r-empereur{background:#f3d3d9;border-color:#9b1f36;color:#6e1224}.r-general{background:#e6e0f5;border-color:#5a3fa0;color:#2f1f66}.r-diplomate{background:#dbe8ff;border-color:#4a72b8;color:#183a73}.r-membre{background:#ece9df;border-color:#8c8a7a;color:#3a392f}
+.doc{background:#fff;border:1px solid var(--filet);margin:0 0 12px}.doc summary{cursor:pointer;padding:14px 18px;font:600 1rem var(--fu);display:flex;justify-content:space-between;gap:12px}.doc .niv{font:600 .74rem var(--fu);letter-spacing:.1em;text-transform:uppercase;color:var(--rouge)}.texte-doc{padding:0 18px 18px;margin:0;white-space:pre-line;overflow-wrap:anywhere}
+.msg-staff{margin:8px 0 0;padding:8px 12px;border-left:3px solid var(--rouge);background:#fbf6e8;font-size:.95rem}
+@media(max-width:860px){.messagerie{grid-template-columns:1fr}.liste-canaux{flex-direction:row;flex-wrap:wrap}#f-msg{flex-direction:column}}
+[hidden]{display:none!important}

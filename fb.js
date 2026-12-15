@@ -7,9 +7,28 @@ const [M,Au,Fs]=configured?await Promise.all([import(V+"firebase-app.js"),import
 const app=configured?M.initializeApp(cfg):null;
 export const auth=app?Au.getAuth(app):null, db=app?Fs.getFirestore(app):null;
 export const {onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,GoogleAuthProvider,signInWithPopup,signOut,sendPasswordResetEmail,sendEmailVerification,deleteUser}=Au;
-export const {doc,getDoc,setDoc,updateDoc,deleteDoc,collection,query,where,orderBy,getDocs,addDoc,serverTimestamp}=Fs;
+export const {doc,getDoc,setDoc,updateDoc,deleteDoc,collection,query,where,orderBy,limit,getDocs,addDoc,onSnapshot,serverTimestamp}=Fs;
 export const STATUTS={nouveau:"En attente",entretien:"Entretien prévu",accepte:"Accepté",refuse:"Refusé"};
-export const ROLES={empereur:"Empereur",general:"Grand général"};
+export const ROLES={empereur:"Empereur",general:"Grand général",diplomate:"Diplomate",membre:"Membre"};
+const TOUS=["membre","diplomate","general","empereur"],EM=["general","empereur"],DIPLO=["diplomate","general","empereur"];
+/* Canaux de discussion : qui lit, qui écrit (les règles Firestore appliquent exactement la même grille) */
+export const CANAUX=[
+  {id:"general",nom:"Général",desc:"Discussion ouverte à tous les membres.",lire:TOUS,ecrire:TOUS},
+  {id:"annonces",nom:"Annonces",desc:"Annonces officielles de l’état-major (lecture seule pour les membres).",lire:TOUS,ecrire:EM},
+  {id:"diplomatie",nom:"Diplomatie",desc:"Canal privé des diplomates et de l’état-major.",lire:DIPLO,ecrire:DIPLO},
+  {id:"etat-major",nom:"État-major",desc:"Canal privé des généraux et des empereurs.",lire:EM,ecrire:EM},
+  {id:"empereurs",nom:"Empereurs",desc:"Canal privé des deux empereurs.",lire:["empereur"],ecrire:["empereur"]}];
+/* Niveaux d'accès des documents internes */
+export const NIVEAUX=[
+  {id:"membre",nom:"Tous les membres",roles:TOUS},{id:"diplomatie",nom:"Diplomatie",roles:DIPLO},
+  {id:"etat-major",nom:"État-major",roles:EM},{id:"empereurs",nom:"Empereurs",roles:["empereur"]}];
+export const estEtatMajor=r=>r==="general"||r==="empereur";
+export async function monRole(uid){try{const s=await lireDoc("staff",uid);return s&&ROLES[s.role]?s.role:"membre"}catch(e){return "membre"}}
+/* Le premier empereur est reconnu par son email vérifié (règle Firestore) : on crée son rôle à sa première connexion */
+export async function amorcer(u){
+  try{if(!u.emailVerified)return;const k="tl_amorce_"+u.uid;if(localStorage.getItem(k))return;localStorage.setItem(k,"1");
+    if(!(await getDoc(doc(db,"staff",u.uid))).exists())await setDoc(doc(db,"staff",u.uid),{role:"empereur"})}catch(e){}
+}
 /* Crée un élément DOM : le texte est toujours inséré en texte brut (pas de HTML venant des utilisateurs) */
 export function h(tag,attrs={},...kids){const e=document.createElement(tag);
   for(const[k,v]of Object.entries(attrs)){if(k==="class")e.className=v;else if(k.startsWith("on"))e.addEventListener(k.slice(2),v);else if(v!==false&&v!=null)e.setAttribute(k,v===true?"":v)}

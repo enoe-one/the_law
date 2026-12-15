@@ -1,9 +1,4 @@
-/* RÉGLAGES : modifie seulement ce bloc */
-const THELAW={
-  ip:"survie-des-gens-chill.serv-mc.fr", version:"Java 26.2", discord:"https://discord.gg/kkYPnM22hJ",
-  capitalUrl:"https://enoe-one.github.io/capital-city/",
-  firebase:{apiKey:"", authDomain:"", projectId:"", appId:""} /* à copier depuis la console Firebase, voir README */
-};
+/* La configuration est dans config.js (chargé avant ce fichier) */
 window.THELAW=THELAW;
 document.querySelectorAll("[data-ip]").forEach(e=>e.textContent=THELAW.ip);
 document.querySelectorAll("[data-version]").forEach(e=>e.textContent=THELAW.version);

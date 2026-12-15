@@ -2,4 +2,5 @@ User-agent: *
 Allow: /
 Disallow: /the_law/admin.html
 Disallow: /the_law/espace.html
+Disallow: /the_law/membres.html
 Sitemap: https://enoe-one.github.io/the_law/sitemap.xml
