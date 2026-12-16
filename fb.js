@@ -22,6 +22,10 @@ export const CANAUX=[
 export const NIVEAUX=[
   {id:"membre",nom:"Tous les membres",roles:TOUS},{id:"diplomatie",nom:"Diplomatie",roles:DIPLO},
   {id:"etat-major",nom:"État-major",roles:EM},{id:"empereurs",nom:"Empereurs",roles:["empereur"]}];
+export const GRADES={citoyen:"Citoyen",soldat:"Soldat",sergent:"Sergent",commandant:"Commandant"};
+export const TYPES_TRAITES={alliance:"Alliance","non-agression":"Pacte de non-agression",commerce:"Accord commercial",paix:"Traité de paix",autre:"Autre"};
+export const STATUTS_TRAITES={propose:"Proposé",accepte:"Accepté",refuse:"Refusé",rompu:"Rompu"};
+export const STATUTS_VISITES={nouveau:"En attente",acceptee:"Acceptée",refusee:"Refusée"};
 export const estEtatMajor=r=>r==="general"||r==="empereur";
 export async function monRole(uid){try{const s=await lireDoc("staff",uid);return s&&ROLES[s.role]?s.role:"membre"}catch(e){return "membre"}}
 /* Le premier empereur est reconnu par son email vérifié (règle Firestore) : on crée son rôle à sa première connexion */

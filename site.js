@@ -29,3 +29,12 @@ const actus=document.getElementById("actus");
 if(actus){annoncesPubliees().then(l=>{const n=+actus.dataset.max||0;const liste=n?l.slice(0,n):l;
   if(liste.length){const z=actus.querySelector(".liste-actus");rendreAnnonces(z,liste);actus.hidden=false;const v=actus.querySelector(".vide");if(v)v.hidden=true}
   else{const v=actus.querySelector(".vide");if(v&&actus.dataset.page){actus.hidden=false;v.hidden=false}}})}
+
+/* Relations diplomatiques publiques (traités acceptés) */
+const relZone=document.getElementById("relations");
+if(relZone){(async()=>{const b=FSB();const T={alliance:"Alliance","non-agression":"Pacte de non-agression",commerce:"Accord commercial",paix:"Traité de paix",autre:"Autre"};let l=[];
+  if(b){try{const r=await fetch(b+":runQuery?key="+encodeURIComponent(THELAW.firebase.apiKey),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({structuredQuery:{from:[{collectionId:"relations"}]}})});
+    if(r.ok)l=(await r.json()).filter(x=>x.document).map(x=>fsDoc(x.document))}catch(e){}}
+  if(!l.length){const p=document.createElement("p");p.className="doux";p.textContent="Aucun traité en vigueur pour le moment.";relZone.replaceChildren(p);return}
+  relZone.replaceChildren(...l.map(t=>{const a=document.createElement("article");a.className="actu";const d=document.createElement("p");d.className="date";d.textContent=(T[t.type]||"Traité")+(t.depuis?" · depuis le "+t.depuis:"");
+    const h=document.createElement("h2");h.textContent=(t.partie||"")+" : "+(t.titre||"");a.append(d,h);return a}));observer()})()}

@@ -1,4 +1,4 @@
-import {configured,auth,db,attendreUtilisateur,lireDoc,monRole,amorcer,signOut,sendEmailVerification,deleteUser,doc,setDoc,updateDoc,deleteDoc,collection,query,where,getDocs,serverTimestamp,STATUTS,ROLES,estEtatMajor,h,erreur,dateFr} from "./fb.js";
+import {configured,auth,db,attendreUtilisateur,lireDoc,monRole,amorcer,signOut,sendEmailVerification,deleteUser,doc,setDoc,updateDoc,deleteDoc,collection,query,where,getDocs,serverTimestamp,STATUTS,ROLES,GRADES,estEtatMajor,h,erreur,dateFr} from "./fb.js";
 const $=s=>document.querySelector(s);
 function msg(t,err){const e=$("#etat");e.hidden=false;e.className="etat"+(err?" erreur":"");e.textContent=t}
 async function main(){
@@ -15,6 +15,7 @@ async function main(){
   if(estEtatMajor(role))$("#lien-admin").hidden=false;
   let profil=await lireDoc("users",u.uid);
   if(!profil||!profil.pseudoMC)msg("Complète ton profil : ton pseudo Minecraft est nécessaire pour postuler et pour l’espace membres.");
+  $("#grade").textContent=GRADES[(profil&&profil.grade)||"citoyen"]||"Citoyen";
   $("#pseudo").value=profil?profil.pseudoMC||"":"";$("#discord").value=profil?profil.discord||"":"";
   $("#f-profil").addEventListener("submit",async e=>{e.preventDefault();
     const d={pseudoMC:$("#pseudo").value.trim(),discord:$("#discord").value.trim()};
